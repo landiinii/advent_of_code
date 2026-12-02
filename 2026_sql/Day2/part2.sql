@@ -1,54 +1,18 @@
--- expected: 103
+-- expected: 6079
 -- Table available: input(line_num BIGINT, line VARCHAR)
 
 with broken_up as (
-    select 
-        unnest(string_split('r'||line, '')) AS character,
-    from input
-)
-, conversion as (
     select
-        case
-            when character = 'r' then 0
-            when character = 'o' then 1
-            when character = 'y' then 2
-            when character = 'g' then 3
-            when character = 'b' then 4
-            when character = 'v' then 5
-        end as character,
-        case
-            when character = 'r' then 0
-            when character = 'o' then 5
-            when character = 'y' then 4
-            when character = 'g' then 3
-            when character = 'b' then 2
-            when character = 'v' then 1
-        end as position,
-    from broken_up
-)
-, counts as (
-    select
-        character,
-        position,
+        instr('roygbv', character) - 1 as character_code,
+        (6 - character_code) % 6 as position,
         (count(*) - 1) * 6 as dist,
-    from conversion
-    group by character, position
-    order by position
-)
-, steps as (
-    select
-        character,
-        lead(character) over (order by position) as next_char,
-        dist
-    from counts
+        lead(character_code) over (order by position) as next_char,
+    from input
+    left join lateral unnest(string_split('r'||line, '')) as u(character) on true
+    group by character
 )
 select
-    sum(dist) + sum(case
-        when character < next_char
-        then next_char - character
-        when character >= next_char
-        then (next_char + 6) - character
-        else 0
-    end) as toal_distance
-from steps
-
+    sum(dist) + sum(coalesce(
+        (next_char - character_code + 6) % 6, 
+    0)) as total_distance
+from broken_up
