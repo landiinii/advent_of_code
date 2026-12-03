@@ -9,10 +9,22 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 day=$((10#$1))
 day_dir="$SCRIPT_DIR/Day$day"
 
-mkdir -p "$day_dir/src"
+mkdir -p "$day_dir"
 if [ ! -f "$day_dir/test.txt" ]; then touch "$day_dir/test.txt"; fi
 if [ ! -f "$day_dir/input.txt" ]; then touch "$day_dir/input.txt"; fi
-if [ ! -f "$day_dir/Cargo.toml" ]; then
-    sed "s/^name = \"day\"/name = \"day$day\"/" "$SCRIPT_DIR/template/Cargo.toml" > "$day_dir/Cargo.toml"
+if [ ! -f "$day_dir/part1.sql" ]; then
+    cat <<'EOF' > "$day_dir/part1.sql"
+-- expected: 0
+-- Table available: input(line_num BIGINT, line VARCHAR)
+
+SELECT 0;
+EOF
 fi
-if [ ! -f "$day_dir/src/main.rs" ]; then cp "$SCRIPT_DIR/template/src/main.rs" "$day_dir/src/main.rs"; fi
+if [ ! -f "$day_dir/part2.sql" ]; then
+    cat <<'EOF' > "$day_dir/part2.sql"
+-- expected:
+-- Table available: input(line_num BIGINT, line VARCHAR)
+
+SELECT 0;
+EOF
+fi
